@@ -1,9 +1,24 @@
 [build]
-  command = "hugo"
   publish = "public"
+  command = '''
+    set -e
+    tmpdir=$(mktemp -d)
+    archive="hugo_extended_0.55.6_Linux-64bit.tar.gz"
+    checksums="hugo_extended_0.55.6_checksums.txt"
+    url="https://github.com/gohugoio/hugo/releases/download/v0.55.6"
+
+    curl -fsSL "$url/$archive" -o "$tmpdir/$archive"
+    curl -fsSL "$url/$checksums" -o "$tmpdir/$checksums"
+
+    (cd "$tmpdir" && sha256sum --check --ignore-missing "$checksums")
+
+    tar -xzf "$tmpdir/$archive" -C "$tmpdir"
+
+    "$tmpdir/hugo" version
+    "$tmpdir/hugo"
+  '''
 
 [build.environment]
-  HUGO_VERSION = "0.55.6"
   HUGO_ENABLEGITINFO = "true"
 
 [context.production.environment]
